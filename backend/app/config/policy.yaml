@@ -1,0 +1,150 @@
+version: '1.0'
+agent_permissions:
+  Claims Agent:
+    allowed_workflows:
+    - claims
+    - loan_approval
+    allowed_tools:
+    - claims.read
+    - policy.read
+    - fraud.check
+    - payment.request
+    - agent.invoke_kyc
+    - agent.invoke_fraud
+    - memory.read
+    - memory.write
+    - memory.search
+    - memory.update
+    - memory.expire
+    denied_tools:
+    - alerts.create
+    - kyc.read_masked
+  KYC Agent:
+    allowed_workflows:
+    - kyc
+    - loan_approval
+    allowed_tools:
+    - kyc.read_masked
+    - memory.read
+    - memory.write
+    - memory.search
+    - memory.update
+    - memory.expire
+    denied_tools:
+    - payment.request
+    - alerts.create
+    - claims.read
+    - agent.invoke_kyc
+    - agent.invoke_fraud
+  Fraud Check Agent:
+    allowed_workflows:
+    - fraud
+    - loan_approval
+    allowed_tools:
+    - claims.read
+    - fraud.check
+    - alerts.create
+    - memory.read
+    - memory.write
+    - memory.search
+    - memory.update
+    - memory.expire
+    denied_tools:
+    - payment.request
+    - kyc.read_masked
+    - agent.invoke_kyc
+    - agent.invoke_fraud
+  Document Verification Agent:
+    allowed_workflows:
+    - loan_approval
+    - document_verification
+    allowed_tools:
+    - claims.read
+    - memory.read
+    - memory.write
+    denied_tools:
+    - payment.request
+    - alerts.create
+    - kyc.read_masked
+  Financial Assessment Agent:
+    allowed_workflows:
+    - loan_approval
+    - financial_assessment
+    allowed_tools:
+    - claims.read
+    - memory.read
+    denied_tools:
+    - payment.request
+    - alerts.create
+    - kyc.read_masked
+  Loan Eligibility Agent:
+    allowed_workflows:
+    - loan_approval
+    - loan_eligibility
+    allowed_tools:
+    - policy.read
+    - memory.read
+    denied_tools:
+    - payment.request
+    - alerts.create
+    - kyc.read_masked
+claim_access_rules:
+  Claims Agent:
+    row_filter: by_claim_or_customer
+    max_rows: 25
+    masked_columns: []
+  Fraud Check Agent:
+    row_filter: summary_only
+    max_rows: 100
+    masked_columns:
+    - description
+    - customer_name
+    - synthetic_aadhaar
+    - synthetic_pan
+    - email
+    - phone
+    - address
+  default:
+    row_filter: none
+    max_rows: 0
+    masked_columns:
+    - synthetic_aadhaar
+    - synthetic_pan
+    - email
+    - phone
+    - address
+kyc_masking_rules:
+  always_mask_columns:
+  - synthetic_aadhaar
+  - synthetic_pan
+  - email
+  - phone
+  - address
+  - dob
+  visible_tail_digits: 4
+fraud_access_rules:
+  min_fraud_score_for_alert: 0.65
+  allowed_alert_creators:
+  - Fraud Check Agent
+loan_eligibility_rules:
+  min_monthly_income: 15000.0
+  max_dti_ratio: 0.55
+  hard_reject_dti_ratio: 0.7
+  auto_approve_max_loan_amount: 100000.0
+  annual_interest_rate_percent: 11.5
+  required_documents:
+  - PAN
+  - Aadhaar
+  - Salary Slip
+  - Bank Statement
+payment_limits:
+  currency: INR
+  allowed_agents:
+  - Claims Agent
+  auto_approve_max_amount: 25000.0
+  hard_max_amount: 500000.0
+human_approval_requirements:
+  payment_above_amount: 25000.0
+  require_approval_when_fraud_flagged: true
+  tools_requiring_conditional_approval:
+  - payment.request
