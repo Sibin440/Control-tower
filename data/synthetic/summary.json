@@ -1,0 +1,8 @@
+{
+  "is_synthetic_only": true,
+  "note": "All records are synthetic test data generated via Faker.",
+  "customers": 100,
+  "policies": 150,
+  "claims": 200,
+  "watchlist_records": 25
+}
